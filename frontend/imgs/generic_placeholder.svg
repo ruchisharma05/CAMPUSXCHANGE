@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="title desc">
+  <title id="title">CampusXchange placeholder listing image</title>
+  <desc id="desc">Abstract placeholder with a campus marketplace icon</desc>
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e9d5ff" />
+      <stop offset="50%" stop-color="#f8fafc" />
+      <stop offset="100%" stop-color="#dbeafe" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7c3aed" />
+      <stop offset="100%" stop-color="#ec4899" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" rx="40" fill="url(#bg)" />
+  <circle cx="160" cy="120" r="72" fill="#f5d0fe" opacity="0.75" />
+  <circle cx="650" cy="110" r="54" fill="#bfdbfe" opacity="0.75" />
+  <circle cx="670" cy="490" r="86" fill="#fecdd3" opacity="0.6" />
+  <g transform="translate(190 115)">
+    <rect x="0" y="120" width="420" height="220" rx="34" fill="#ffffff" opacity="0.9" />
+    <path d="M84 206 L210 130 L336 206" fill="none" stroke="url(#accent)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="118" y="206" width="184" height="100" rx="24" fill="#ede9fe" />
+    <rect x="165" y="232" width="36" height="74" rx="12" fill="#c4b5fd" />
+    <rect x="238" y="232" width="36" height="74" rx="12" fill="#c4b5fd" />
+    <circle cx="174" cy="330" r="16" fill="#7c3aed" />
+    <circle cx="256" cy="330" r="16" fill="#7c3aed" />
+    <path d="M52 166 L210 62 L368 166" fill="none" stroke="url(#accent)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="182" y="84" width="56" height="54" rx="14" fill="#7c3aed" />
+  </g>
+  <text x="400" y="510" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700" fill="#4b5563">CampusXchange Marketplace</text>
+  <text x="400" y="548" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#6b7280">Image unavailable</text>
+</svg>

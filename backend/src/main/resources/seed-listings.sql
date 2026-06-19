@@ -1,0 +1,2 @@
+-- Legacy placeholder listing seed data removed.
+-- Realistic demo listings now seed automatically on startup via DemoDataSeeder.

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matches - CampusXchange</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="top-bar-left">
+            <button class="top-bar-btn">Copy</button>
+            <button class="top-bar-btn">Publish</button>
+        </div>
+        <div class="top-bar-right">
+            <div class="notification-bell">
+                🔔
+                <span class="notification-badge" id="notification-count">0</span>
+            </div>
+            <div class="user-avatar-dropdown">
+                <div class="avatar-circle"></div>
+                <span>▼</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="main-header">
+        <div class="header-content">
+            <div class="logo">
+                <span class="logo-icon">🎓</span>
+                <span class="logo-text">CampusXchange</span>
+            </div>
+            <nav class="main-nav">
+                <a href="/discover.html">Discover</a>
+                <a href="/matches.html" class="active">Matches</a>
+                <a href="/messages.html">Messages</a>
+                <a href="/profile.html">Profile</a>
+                <a href="/login.html" id="login-link" style="display: none;">Login</a>
+                <a href="#" id="logout-link" style="display: none;">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container" style="padding: 2rem; max-width: 1200px; margin: 0 auto;">
+        <section style="margin-bottom: 3rem;">
+            <h1 style="margin-bottom: 0.5rem;">Your Matches</h1>
+            <p style="color: #666; margin-bottom: 2rem;">Chats already unlocked.</p>
+            <div id="matches-list" class="matches-list">
+                <div class="loading">Loading matches...</div>
+            </div>
+        </section>
+
+        <section>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
+                <div>
+                    <h2 style="margin-bottom: 0.25rem;">Smart Recommendations</h2>
+                    <p style="color: #666;">Suggested partners based on skills, interests, and proximity.</p>
+                </div>
+                <button class="btn btn-secondary" style="padding: 0.75rem 1.5rem;" onclick="loadRecommendations()">
+                    Refresh suggestions
+                </button>
+            </div>
+            <div id="recommended-matches" class="matches-list" style="margin-top: 1.5rem;">
+                <div class="loading">Analyzing profiles...</div>
+            </div>
+        </section>
+    </main>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        let currentUserId = getCurrentUserId();
+
+        async function loadMatches() {
+            try {
+                const response = await fetch('/api/matches');
+                const matches = await response.json();
+                
+                const container = document.getElementById('matches-list');
+                
+                if (matches.length === 0) {
+                    container.innerHTML = '<div class="empty-state" style="text-align: center; padding: 3rem; color: #666;">No matches yet. Start swiping to find connections!</div>';
+                    return;
+                }
+                
+                // Get all users to display match info
+                const usersResponse = await fetch('/api/users');
+                const allUsers = await usersResponse.json();
+                
+                // Get all profiles
+                const profilesResponse = await fetch('/api/profiles');
+                const allProfiles = await profilesResponse.json();
+                
+                container.innerHTML = matches.map(match => {
+                    const otherUser = match.user1.userId === currentUserId ? match.user2 : match.user1;
+                    const user = allUsers.find(u => u.userId === otherUser.userId);
+                    const profile = allProfiles.find(p => p.user?.userId === otherUser.userId);
+                    
+                    if (!user) return '';
+                    
+                    return `
+                        <div class="match-card" style="display: flex; align-items: center; gap: 1.5rem; padding: 1.5rem; background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 1rem;">
+                            <div class="match-avatar" style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); flex-shrink: 0;"></div>
+                            <div style="flex: 1;">
+                                <h3 style="margin-bottom: 0.5rem;">${user.firstName || ''} ${user.lastName || ''}</h3>
+                                <p style="color: #666; margin-bottom: 0.5rem;">${user.university || 'No university'}</p>
+                                <p style="color: #999; font-size: 0.875rem;">Matched on ${new Date(match.matchedAt).toLocaleDateString()}</p>
+                            </div>
+                            <a href="/messages.html?matchId=${match.matchId}" class="btn btn-primary">Message</a>
+                        </div>
+                    `;
+                }).join('');
+            } catch (error) {
+                document.getElementById('matches-list').innerHTML = 
+                    '<div class="error">Error loading matches: ' + error.message + '</div>';
+            }
+        }
+
+        // Update notification count
+        async function updateNotificationCount() {
+            try {
+                const matchesResponse = await fetch('/api/matches');
+                const matches = await matchesResponse.json();
+                document.getElementById('notification-count').textContent = matches.length;
+            } catch (error) {
+                console.error('Error updating notifications:', error);
+            }
+        }
+
+        async function loadRecommendations() {
+            const container = document.getElementById('recommended-matches');
+            container.innerHTML = '<div class="loading">Analyzing profiles...</div>';
+
+            try {
+                const response = await fetch(`/api/matches/recommendations/${currentUserId}?limit=6`);
+                if (!response.ok) {
+                    throw new Error('Server returned ' + response.status);
+                }
+                const recommendations = await response.json();
+
+                if (!recommendations.length) {
+                    container.innerHTML = '<div class="empty-state" style="text-align: center; padding: 2rem; color: #666;">Share more skills/interests to unlock personalized matches.</div>';
+                    return;
+                }
+
+                container.innerHTML = recommendations.map(renderRecommendationCard).join('');
+            } catch (error) {
+                container.innerHTML = '<div class="error">Unable to load recommendations: ' + error.message + '</div>';
+            }
+        }
+
+        function renderRecommendationCard(rec) {
+            const score = Math.round(rec.compatibilityScore || 0);
+            const tag = (txt) => `<span style="display:inline-flex;align-items:center;padding:0.35rem 0.75rem;border-radius:999px;background:rgba(102,126,234,0.12);color:#4c51bf;font-size:0.85rem;">${txt}</span>`;
+            const tagAlt = (txt) => `<span style="display:inline-flex;align-items:center;padding:0.35rem 0.75rem;border-radius:999px;background:rgba(118,75,162,0.12);color:#6b46c1;font-size:0.85rem;">${txt}</span>`;
+            const sharedInterests = (rec.sharedInterests || []).slice(0, 3).map(tag).join('');
+            const complementarySkills = (rec.complementarySkills || []).slice(0, 2).map(tagAlt).join('');
+            const reasonsList = (rec.reasons || []).slice(0, 3).map(r => `<li>${r}</li>`).join('') || '<li>Add more profile details to refine this suggestion.</li>';
+            const distance = rec.distanceKm ? `~${rec.distanceKm.toFixed(1)} km away` : 'Distance hidden';
+
+            return `
+                <div class="match-card recommendation" style="display:flex;flex-direction:column;gap:1rem;padding:1.5rem;background:white;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
+                    <div style="display:flex;align-items:center;gap:1.25rem;">
+                        <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#764ba2 0%,#667eea 100%);display:flex;align-items:center;justify-content:center;color:white;font-size:1.5rem;">
+                            ${(rec.fullName || '?').charAt(0)}
+                        </div>
+                        <div style="flex:1;">
+                            <div style="display:flex;align-items:center;justify-content:space-between;">
+                                <div>
+                                    <h3 style="margin:0;">${rec.fullName || 'CampusXchange user'}</h3>
+                                    <p style="margin:0.25rem 0;color:#666;">${rec.major || 'Multidisciplinary'} · ${rec.year || 'Student'} · ${rec.university || 'Unknown campus'}</p>
+                                </div>
+                                <div style="text-align:right;">
+                                    <div style="font-size:2rem;font-weight:700;color:#4c51bf;">${score}</div>
+                                    <div style="font-size:0.8rem;color:#666;">Match score</div>
+                                </div>
+                            </div>
+                            <p style="color:#444;margin:0.5rem 0;">${rec.bio || 'No bio added yet.'}</p>
+                            <p style="color:#999;font-size:0.85rem;margin:0;">${distance}</p>
+                        </div>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+                        ${sharedInterests || '<span style="color:#999;font-size:0.85rem;">No shared interests yet</span>'}
+                        ${complementarySkills}
+                    </div>
+                    <ul style="margin:0;padding-left:1.25rem;color:#4a5568;font-size:0.95rem;">
+                        ${reasonsList}
+                    </ul>
+                </div>
+            `;
+        }
+
+        loadMatches();
+        updateNotificationCount();
+        loadRecommendations();
+    </script>
+</body>
+</html>
+
